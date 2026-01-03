@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GPA & CGPA Calculator – MUST</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg:#f4f6f8; --box:#ffffff; --text:#1f2937; --btn:#1e3a8a;
+}
+body.dark {
+  --bg:#020617; --box:#020617; --text:#e5e7eb; --btn:#2563eb;
+}
+body {
+  background:var(--bg); color:var(--text);
+  font-family:"Segoe UI",Arial; padding:20px;
+}
+.box {
+  background:var(--box); max-width:500px;
+  margin:auto; padding:22px; border-radius:12px;
+}
+h2{text-align:center;margin-bottom:10px;}
+.course {
+  display:grid;
+  grid-template-columns:1.2fr .9fr .7fr .6fr .6fr .4fr;
+  gap:6px; margin-bottom:8px;
+}
+input,select {
+  padding:7px; border-radius:6px;
+  border:1px solid #cbd5f5;
+}
+button {
+  width:100%; padding:10px; margin-top:8px;
+  background:var(--btn); color:white;
+  border:none; border-radius:6px;
+  cursor:pointer;
+}
+.delete{background:#b91c1c;}
+.toggle{background:#374151;}
+#result{
+  margin-top:15px; padding:12px;
+  border-radius:8px;
+  background:rgba(0,0,0,.05);
+  text-align:center;
+}
+.small{text-align:center;font-size:12px;margin-top:6px;}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>🎓 GPA & CGPA Calculator</h2>
+
+<button class="toggle" onclick="toggleMode()">🌙 / ☀️ Dark Mode</button>
+
+<div id="courses"></div>
+
+<button onclick="addCourse()">➕ Add Course</button>
+<button onclick="calculate()">📊 Calculate</button>
+
+<div id="result"></div>
+<div class="small">MUST Academic System</div>
+</div>
+
+<script>
+function percentToGPA(p){
+  if(p>=90) return 4;
+  if(p>=85) return 3.7;
+  if(p>=80) return 3.3;
+  if(p>=75) return 3;
+  if(p>=70) return 2.3;
+  if(p>=65) return 2;
+  if(p>=60) return 1;
+  return 0;
+}
+
+function addCourse(){
+document.getElementById("courses").innerHTML+=`
+<div class="course">
+<input placeholder="Subject">
+<select class="grade">
+<option value="">Grade</option>
+<option>A</option><option>A-</option>
+<option>B+</option><option>B</option>
+<option>C+</option><option>C</option>
+<option>D</option><option>F</option>
+</select>
+<input type="number" placeholder="%" min="0" max="100">
+<select class="credits">
+<option value="">Cr</option>
+<option>1</option><option>2</option>
+<option>3</option><option>4</option>
+</select>
+<select class="term">
+<option value="1">T1</option>
+<option value="2">T2</option>
+</select>
+<button class="delete" onclick="this.parentElement.remove()">✖</button>
+</div>`;
+}
+addCourse();
+
+const vibes={
+excellent:[
+"👑 إنت جاي من المستقبل؟",
+"🔥 رفعت راس العيلة",
+"🚀 فوق السما رسمي",
+"😎 الدكتور هيخاف منك"
+],
+veryGood:[
+"👏 شغل نضيف",
+"😎 قريب تبقى أسطورة",
+"💪 مستوى محترم جدًا",
+"🔥 كمل وانت تكسب"
+],
+good:[
+"🙂 ماشي حالك",
+"☕ محتاج قعدة مذاكرة",
+"📚 حلو بس مش خطير",
+"😌 عادي يعني"
+],
+bad:[
+"😂 ركّز بدل السوشيال",
+"📉 المعدل زعلان",
+"😬 شد حيلك شوية",
+"🚨 إنذار أكاديمي"
+]
+};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+
+function calculate(){
+let t1p=0,t1c=0,t2p=0,t2c=0;
+document.querySelectorAll(".course").forEach(c=>{
+const g=c.querySelector(".grade").value;
+const p=c.querySelector("input[type=number]").value;
+const cr=Number(c.querySelector(".credits").value);
+const t=c.querySelector(".term").value;
+if(!cr)return;
+let gp;
+if(p)gp=percentToGPA(+p);
+else{
+const map={A:4,"A-":3.7,"B+":3.3,B:3,"C+":2.3,C:2,D:1,F:0};
+if(!(g in map))return;
+gp=map[g];
+}
+if(t=="1"){t1p+=gp*cr;t1c+=cr;}
+else{t2p+=gp*cr;t2c+=cr;}
+});
+const g1=t1c?t1p/t1c:0;
+const g2=t2c?t2p/t2c:0;
+const cg=(g1+g2)/((g1&&g2)?2:1);
+
+let vibe;
+if(cg>=3.7) vibe=rand(vibes.excellent);
+else if(cg>=3) vibe=rand(vibes.veryGood);
+else if(cg>=2) vibe=rand(vibes.good);
+else vibe=rand(vibes.bad);
+
+document.getElementById("result").innerHTML=`
+<b>Term 1 GPA:</b> ${g1.toFixed(2)}<br>
+<b>Term 2 GPA:</b> ${g2.toFixed(2)}<br><hr>
+<b>CGPA:</b> ${cg.toFixed(2)}<br>
+<span>${vibe}</span>`;
+}
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
